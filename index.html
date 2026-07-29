@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星座性格分析工具 - 陶白白风格</title>
+<style>
+  :root {
+    --bg-start: #0a0a1a;
+    --bg-mid: #1a1040;
+    --bg-end: #0d0d2b;
+    --card-bg: rgba(255,255,255,0.05);
+    --text: #e8e0f0;
+    --text-secondary: #a098b8;
+    --accent: #9b8ef0;
+    --accent2: #c4b5fd;
+    --strength: #5eeab4;
+    --strength-bg: rgba(94,234,180,0.12);
+    --weakness: #f0a070;
+    --weakness-bg: rgba(240,160,112,0.12);
+    --border: rgba(255,255,255,0.08);
+    --input-bg: rgba(255,255,255,0.04);
+    --fire: #f87171;
+    --fire-bg: rgba(248,113,113,0.15);
+    --earth: #a3e635;
+    --earth-bg: rgba(163,230,53,0.15);
+    --air: #facc15;
+    --air-bg: rgba(250,204,21,0.15);
+    --water: #38bdf8;
+    --water-bg: rgba(56,189,248,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: linear-gradient(160deg, var(--bg-start) 0%, var(--bg-mid) 50%, var(--bg-end) 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 20px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  /* 星空背景 */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,0.9), transparent),
+      radial-gradient(2px 2px at 40% 70%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1px 1px at 60% 15%, rgba(255,255,255,0.8), transparent),
+      radial-gradient(1.5px 1.5px at 80% 50%, rgba(255,255,255,0.6), transparent),
+      radial-gradient(2px 2px at 10% 80%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 70% 85%, rgba(255,255,255,0.7), transparent),
+      radial-gradient(1.5px 1.5px at 35% 45%, rgba(255,255,255,0.6), transparent),
+      radial-gradient(2px 2px at 55% 60%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1px 1px at 25% 10%, rgba(255,255,255,0.8), transparent),
+      radial-gradient(1.5px 1.5px at 90% 25%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(2px 2px at 15% 55%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 45% 90%, rgba(255,255,255,0.7), transparent),
+      radial-gradient(1.5px 1.5px at 75% 40%, rgba(255,255,255,0.6), transparent),
+      radial-gradient(2px 2px at 5% 42%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 95% 65%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1.5px 1.5px at 50% 5%, rgba(255,255,255,0.7), transparent);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 600px;
+    padding-top: 10px;
+  }
+
+  /* ===== 标题 ===== */
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .header .icon { font-size: 40px; margin-bottom: 4px; animation: float 3s ease-in-out infinite; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .header h1 {
+    font-size: 26px; font-weight: 700; letter-spacing: 3px;
+    background: linear-gradient(135deg, #c4b5fd, #9b8ef0, #67e8f9);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .header p { color: var(--text-secondary); font-size: 13px; margin-top: 4px; letter-spacing: 1px; }
+
+  /* ===== 输入区域 ===== */
+  .input-section { position: relative; margin-bottom: 20px; }
+  .input-wrapper {
+    position: relative; display: flex; align-items: center;
+    background: var(--input-bg); border: 1px solid var(--border); border-radius: 16px; padding: 4px;
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .input-wrapper:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(155,142,240,0.2); }
+  .input-wrapper .search-icon {
+    flex-shrink: 0; width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--text-secondary);
+  }
+  .input-wrapper input {
+    flex: 1; height: 44px; border: none; outline: none; background: transparent;
+    color: var(--text); font-size: 15px; min-width: 0;
+  }
+  .input-wrapper input::placeholder { color: rgba(255,255,255,0.25); }
+  .input-wrapper .clear-btn {
+    flex-shrink: 0; width: 36px; height: 36px; border: none; border-radius: 50%;
+    background: rgba(255,255,255,0.08); color: var(--text-secondary); font-size: 16px;
+    cursor: pointer; display: none; align-items: center; justify-content: center; margin-right: 4px;
+    transition: background 0.2s;
+  }
+  .input-wrapper .clear-btn:hover { background: rgba(255,255,255,0.18); color: #fff; }
+  .input-wrapper .clear-btn.visible { display: flex; }
+
+  /* ===== 下拉建议 ===== */
+  .suggestions {
+    position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+    background: rgba(20,16,50,0.97); border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    z-index: 10; display: none; max-height: 300px; overflow-y: auto;
+  }
+  .suggestions.show { display: block; }
+  .suggestions .item {
+    display: flex; align-items: center; gap: 12px; padding: 12px 18px;
+    cursor: pointer; transition: background 0.15s; border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .suggestions .item:last-child { border-bottom: none; }
+  .suggestions .item:hover, .suggestions .item.active { background: rgba(155,142,240,0.15); }
+  .suggestions .item .emoji { font-size: 22px; width: 30px; text-align: center; }
+  .suggestions .item .name { font-size: 15px; font-weight: 500; }
+  .suggestions .item .date { margin-left: auto; font-size: 12px; color: var(--text-secondary); }
+  .suggestions .item .element-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ===== 结果卡片 ===== */
+  .result-card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px;
+    padding: 28px 24px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    animation: fadeIn 0.4s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* -- 卡片头部 -- */
+  .card-header { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .zodiac-emoji { font-size: 50px; line-height: 1; animation: float 3s ease-in-out infinite; }
+  .card-header .info h2 { font-size: 24px; font-weight: 700; }
+  .card-header .info .meta {
+    display: flex; gap: 10px; margin-top: 4px; font-size: 12px;
+    color: var(--text-secondary); flex-wrap: wrap; align-items: center;
+  }
+  .card-header .info .meta .element-badge {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px;
+    border-radius: 20px; font-size: 12px; font-weight: 600;
+  }
+  .element-fire  { background: var(--fire-bg);  color: var(--fire); }
+  .element-earth { background: var(--earth-bg); color: var(--earth); }
+  .element-air   { background: var(--air-bg);   color: var(--air); }
+  .element-water { background: var(--water-bg); color: var(--water); }
+
+  /* 一句话总结 */
+  .one-liner {
+    margin: 8px 0 16px; padding: 12px 16px;
+    background: rgba(155,142,240,0.08); border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0; font-size: 14px; color: var(--accent2);
+    font-style: italic; letter-spacing: 0.5px;
+  }
+
+  /* ===== 标签切换 ===== */
+  .tab-bar {
+    display: flex; gap: 4px; margin-bottom: 18px;
+    background: rgba(255,255,255,0.03); border-radius: 12px; padding: 4px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+  }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex-shrink: 0; padding: 8px 16px; border: none; border-radius: 10px;
+    background: transparent; color: var(--text-secondary); font-size: 13px;
+    cursor: pointer; transition: all 0.25s; white-space: nowrap;
+    font-family: inherit; letter-spacing: 1px;
+  }
+  .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
+  .tab-btn.active {
+    background: rgba(155,142,240,0.2); color: #fff; font-weight: 600;
+    box-shadow: 0 2px 8px rgba(155,142,240,0.15);
+  }
+
+  /* ===== 标签内容 ===== */
+  .tab-content { display: none; animation: fadeIn 0.3s ease; }
+  .tab-content.active { display: block; }
+
+  /* 分析段落 */
+  .analysis-block {
+    margin-bottom: 16px; padding: 16px;
+    background: rgba(255,255,255,0.025); border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+  .analysis-block:last-child { margin-bottom: 0; }
+  .analysis-block h4 {
+    font-size: 14px; font-weight: 600; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px; letter-spacing: 1px;
+  }
+  .analysis-block h4 .dot {
+    width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+  }
+  .analysis-block p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.8; }
+
+  /* 优缺点标签 */
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    padding: 5px 12px; border-radius: 20px; font-size: 12.5px;
+    font-weight: 500; line-height: 1.5; transition: transform 0.2s;
+  }
+  .tag:hover { transform: translateY(-1px); }
+  .tag.good { background: var(--strength-bg); color: var(--strength); border: 1px solid rgba(94,234,180,0.2); }
+  .tag.bad  { background: var(--weakness-bg); color: var(--weakness); border: 1px solid rgba(240,160,112,0.2); }
+
+  /* 匹配度条 */
+  .match-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .match-row .match-name { width: 50px; text-align: right; flex-shrink: 0; color: var(--text); }
+  .match-row .match-bar {
+    flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.06); overflow: hidden;
+  }
+  .match-row .match-fill {
+    height: 100%; border-radius: 3px; transition: width 0.6s ease;
+  }
+  .match-row .match-pct { width: 36px; font-size: 12px; color: var(--text-secondary); flex-shrink: 0; }
+  .fill-high { background: linear-gradient(90deg, #5eeab4, #34d399); }
+  .fill-mid  { background: linear-gradient(90deg, #facc15, #fbbf24); }
+  .fill-low  { background: linear-gradient(90deg, #f87171, #fb7185); }
+
+  /* 建议列表 */
+  .advice-list { list-style: none; }
+  .advice-list li {
+    position: relative; padding: 8px 0 8px 20px; font-size: 13.5px;
+    color: var(--text-secondary); line-height: 1.7; border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .advice-list li:last-child { border-bottom: none; }
+  .advice-list li::before {
+    content: '✦'; position: absolute; left: 0; top: 8px;
+    color: var(--accent); font-size: 10px;
+  }
+
+  /* 空状态 */
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
+  .empty-state .big-emoji { font-size: 56px; display: block; margin-bottom: 12px; opacity: 0.5; }
+  .empty-state p { font-size: 14px; letter-spacing: 1px; }
+
+  /* 页脚 */
+  .footer { text-align: center; margin-top: 32px; padding-bottom: 24px; }
+  .footer span { font-size: 11px; color: rgba(255,255,255,0.15); letter-spacing: 1px; }
+
+  /* ===== 响应式 ===== */
+  @media (max-width: 480px) {
+    .header h1 { font-size: 22px; }
+    .result-card { padding: 20px 16px; }
+    .zodiac-emoji { font-size: 38px; }
+    .card-header .info h2 { font-size: 20px; }
+    .tab-btn { padding: 7px 13px; font-size: 12px; }
+    .analysis-block { padding: 12px; }
+    .analysis-block p { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- 标题 -->
+  <div class="header">
+    <div class="icon">✨</div>
+    <h1>星座性格深度分析</h1>
+    <p>探索星座背后的性格密码 · 陶白白风格解读</p>
+  </div>
+
+  <!-- 输入 -->
+  <div class="input-section">
+    <div class="input-wrapper">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="输入星座名，如：天蝎座、双子座…" autocomplete="off">
+      <button class="clear-btn" id="clearBtn">✕</button>
+    </div>
+    <div class="suggestions" id="suggestions"></div>
+  </div>
+
+  <!-- 结果 -->
+  <div id="resultArea">
+    <div class="empty-state">
+      <span class="big-emoji">🌌</span>
+      <p>在上方输入星座名称，开启深度探索</p>
+    </div>
+  </div>
+
+  <div class="footer"><span>仅供娱乐参考 · 星空的秘密等你发现</span></div>
+
+</div>
+
+<script>
+// ===================================================================
+// 十二星座完整数据（陶白白风格深度分析）
+// ===================================================================
+const zodiacData = [
+  {
+    id: 'aries', name: '白羊座', emoji: '♈', element: 'fire', elementLabel: '火象星座',
+    date: '3月21日 - 4月19日', ruler: '火星',
+    oneLiner: '永远在起跑线上热血沸腾，但跑到一半可能需要有人递水。',
+    tabs: {
+      overview: {
+        desc: '<p>白羊座是黄道十二宫的第一宫，代表着最原初的生命力和开创精神。他们就像刚出生的婴儿——对世界充满好奇，想要立刻抓住一切，但也因此显得急躁和缺乏耐心。白羊座的人天生自带一股"先冲再说"的莽劲儿，这在很多人看来是缺点，但恰恰是他们最迷人的地方：永远有勇气开始，永远不怕从头再来。</p><p>陶白白说过，白羊最让人心疼的地方在于——他们看起来大大咧咧什么都不在乎，其实内心敏感得要命。只是这种敏感藏得太深，深到连他们自己都经常忽略。白羊座的情绪像夏天的雷阵雨，来得快去得也快，你还在纠结，他们已经翻篇了。</p>',
+        strengths: ['热情似火，行动力超强', '勇敢无畏，敢于走在最前面', '天真坦率，不屑于玩心眼', '恢复力极强，跌倒秒爬起来', '对朋友两肋插刀，仗义执言'],
+        weaknesses: ['冲动不过脑子，经常后悔', '自我中心，不太会换位思考', '三分钟热度，坚持全靠新鲜感', '脾气一点就炸，炸完又秒怂', '不喜欢被否定，容易恼羞成怒']
+      },
+      love: {
+        desc: '<p>白羊座在感情里是一个"高开低走"的选手。追求期热情似火，恨不得把星星摘给你；在一起后，他们的热情并不会消退，但会把重心重新放回自己的生活和事业上。这让另一半常常感到落差——"追我的时候你可不是这样的"。</p><p>白羊喜欢有挑战性的对象。太容易到手的感情，他们反而不太珍惜。陶白白曾精准总结：白羊在感情里最需要的不是温柔体贴，而是一个能让他们持续产生"征服欲"的人。但一旦真正认定一个人，白羊又是十二星座里最护短、最忠诚的伴侣之一。他们吵架时嘴硬得能把人气死，但气消之后又能厚着脸皮回来找你，好像什么都没发生过。</p>',
+        matches: [
+          { name: '狮子座', pct: 92 }, { name: '射手座', pct: 90 },
+          { name: '双子座', pct: 78 }, { name: '水瓶座', pct: 72 },
+          { name: '天秤座', pct: 65 }, { name: '巨蟹座', pct: 50 }
+        ]
+      },
+      career: {
+        desc: '<p>白羊座是天生的开拓者，最适合那些需要"从0到1"的工作。创业、销售、运动竞技、紧急救援——只要是能让他们冲在前面的岗位，白羊都能做得很好。但他们不太适合需要长期耐心和细致规划的岗位，比如审计、档案管理等。</p><p>白羊在职场上的最大优点是敢说敢做，不怕得罪人。最大的问题则是：一旦失去新鲜感和挑战性，他们的效率会断崖式下跌。陶白白建议白羊座：找一个能帮你善后的搭档，你做前锋，让处女座或金牛座给你断后。</p>'
+      },
+      social: {
+        desc: '<p>白羊座在社交场合是"自来熟"选手。三分钟就能跟陌生人聊得像认识三年，不靠技巧，纯靠真诚和热情。他们交朋友没什么功利心——觉得你有趣就跟你玩，跟地位身份没关系。</p><p>但白羊的社交短板也很明显：说话太直，经常得罪人而不自知；聚会散场就不主动联系，让朋友觉得他们"忽冷忽热"。其实白羊只是心大——不联系你不是不喜欢你，是真的忘了。</p>'
+      },
+      advice: [
+        '试着在说话前数三秒，很多话说出来就收不回去了。',
+        '找到一个值得你长期投入的方向，用你的冲劲去深耕。',
+        '学会听别人把话说完，你的耳朵比你的嘴更需要训练。',
+        '感情不是比赛，不需要每次都赢——尤其是在吵架的时候。',
+        '有时候慢一点，反而能走得更远。'
+      ]
+    }
+  },
+  {
+    id: 'taurus', name: '金牛座', emoji: '♉', element: 'earth', elementLabel: '土象星座',
+    date: '4月20日 - 5月20日', ruler: '金星',
+    oneLiner: '他们的温柔是慢火煨出来的汤，需要时间，但值得等待。',
+    tabs: {
+      overview: {
+        desc: '<p>金牛座是一个被严重低估的星座。他们看起来温和老实，实际上内心无比坚定——认定的事，十头牛都拉不回来（而且这句俗话本来就是为他们量身定做的）。金牛的节奏天生就比别人慢半拍，但这不是迟钝，而是一种近乎本能的风险评估机制：在不确定之前，我选择不动。</p><p>陶白白对金牛有一个非常精准的形容：金牛座是"感官主义者"——美食、音乐、舒适的触感、美好的气味，这些别人可能一带而过的细节，对金牛来说却是构成生活幸福感的必需品。他们对美有一种天生的直觉，所以很多金牛座在艺术、设计、美食领域都有过人天赋。</p>',
+        strengths: ['稳重可靠，说到做到', '耐心惊人，能坚持到最后', '审美一流，品味高级', '对爱的人极度大方和忠诚', '情绪稳定，不容易被外界干扰'],
+        weaknesses: ['固执到令人崩溃', '占有欲强，爱吃醋', '极度抗拒变化，缺乏灵活性', '太爱享受，容易犯懒', '心墙太高，不轻易对人敞开心扉']
+      },
+      love: {
+        desc: '<p>金牛座在感情里的节奏就像他们走路一样——慢、稳、但每一步都很扎实。他们不会一见钟情，需要长时间的观察和确认。但一旦金牛认定了你，他们对你的好是"不计成本"的——为你花钱、为你花时间、把最好的都留给你。</p><p>陶白白提醒过：金牛的占有欲是十二星座里最强的之一。他们的"吃醋"不是闹一闹就过了，而是真的会把你视作自己的"领地"，任何靠近的人都可能触发金牛的防御机制。和金牛谈恋爱，你需要给他们足够的安全感，同时也要接受——他们表达爱的方式更多是行动而不是语言。</p>',
+        matches: [
+          { name: '处女座', pct: 95 }, { name: '摩羯座', pct: 92 },
+          { name: '巨蟹座', pct: 85 }, { name: '双鱼座', pct: 78 },
+          { name: '天蝎座', pct: 70 }, { name: '狮子座', pct: 55 }
+        ]
+      },
+      career: {
+        desc: '<p>金牛座在职场上属于"慢热但持久"型选手。他们可能需要比其他人更长的时间来适应新环境，但一旦上手，就是最稳定的输出者。金牛特别适合需要耐心和专注力的工作：财务会计、建筑设计、园艺、美食、工艺制作等。</p><p>但金牛需要警惕的是：过度追求稳定可能让你错过重要的转型机会。陶白白建议金牛：每隔一段时间逼自己走出舒适区，哪怕只是学一门跟本职工作完全无关的新技能。</p>'
+      },
+      social: {
+        desc: '<p>金牛在社交中不是中心型人物，但一定是"长期主义"的朋友。他们朋友圈不大，但每个朋友都是深度链接。金牛不会天天找你聊天，但你真正需要帮助的时候，他们会默默出现在你身边。</p><p>不过金牛有一个社交短板：太被动了。他们几乎从不主动组局，也很少主动联系朋友。不是不在乎，就是习惯性地"懒"。有时候主动发一条消息，就能让朋友知道你还惦记着他们。</p>'
+      },
+      advice: [
+        '偶尔打破一下自己的规律，比如换条上班路线，会有意外惊喜。',
+        '对亲近的人不要把钱算得那么清楚，有时候"亏一点"反而能赢得更多。',
+        '试着在争执的时候退一步——固守阵地不一定是最好的战术。',
+        '多跟人交流想法，你以为对方懂，其实对方完全没 get 到。',
+        '每年列一个新技能学习计划，你的潜力远比你认为的大得多。'
+      ]
+    }
+  },
+  {
+    id: 'gemini', name: '双子座', emoji: '♊', element: 'air', elementLabel: '风象星座',
+    date: '5月21日 - 6月21日', ruler: '水星',
+    oneLiner: '他们的脑子里住着两个灵魂——一个在认真开会，另一个在计划今晚吃什么。',
+    tabs: {
+      overview: {
+        desc: '<p>双子座是十二星座中最难被定义的一个——因为他们自己也在不断变化中。陶白白曾说，双子座就像一个永远开着二十个标签页的浏览器：每一个页面都在加载不同的内容，但你要问他们在干嘛，他们会说"我在同时处理很多事情"。</p><p>双子座天生受水星守护，赋予了他们对信息的超强接收和传播能力。他们是行走的信息中转站，对一切新鲜事物都充满好奇。但这种好奇不是深度的——双子更喜欢"广度"而非"深度"，他们享受知识的新鲜感，但往往在需要深耕的时候失去耐心。他们最可爱的地方在于：永远不会让你感到无聊。</p>',
+        strengths: ['聪明绝顶，反应速度一流', '社交天花板，跟谁都能聊', '好奇心驱动，博学多才', '幽默风趣，是聚会的气氛担当', '适应力极强，什么环境都能生存'],
+        weaknesses: ['善变如风，让人捉摸不透', '专注力差，很难深耕一件事', '说得多做得少，执行力弱', '过于理性，缺乏共情能力', '承诺容易变卦，让人缺乏安全感']
+      },
+      love: {
+        desc: '<p>双子座在感情里最核心的需求是"有趣"。一旦关系变得无聊和可预测，双子的眼神就开始飘了。他们喜欢的不是"完美的人"，而是"总能给我惊喜的人"。和双子谈恋爱，你需要是一个永远有话题、永远有新鲜事分享的人。</p><p>陶白白对双子有一个很经典的分析：双子不是花心，他们是"对所有人都感兴趣"——这听起来像花心，但区别在于，双子对一个人失去兴趣不是因为出现了更好的人，而是因为当前的关系已经"没有新东西了"。所以和双子长久的关键是：和他们一起成长，保持无穷无尽的话题。</p>',
+        matches: [
+          { name: '水瓶座', pct: 93 }, { name: '天秤座', pct: 89 },
+          { name: '白羊座', pct: 82 }, { name: '射手座', pct: 80 },
+          { name: '狮子座', pct: 72 }, { name: '双鱼座', pct: 58 }
+        ]
+      },
+      career: {
+        desc: '<p>双子座是天生的"多面手"，最适合需要同时处理多项任务的工作。媒体、公关、销售、写作、主持、自媒体——任何需要快速学习、灵活应变、善于表达的岗位，双子都能大放异彩。</p><p>但他们最大的职业瓶颈是：容易在每个领域都浅尝辄止，很难成为一个领域的顶尖专家。陶白白建议双子：选一个核心赛道深耕，其他的好奇心作为副业和爱好，这样才能既有广度又有深度。</p>'
+      },
+      social: {
+        desc: '<p>双子是十二星座中的"社交王者"——他们能和任何人聊任何话题，而且让人觉得如沐春风。这不是刻意讨好，而是他们真的对各个领域都略知一二，而且擅长让对方觉得"这个人懂我"。</p><p>但双子有一个隐秘的社交问题：朋友太多，真正交心的太少。双子自己也知道这一点，但他们宁愿维持表面的热闹，也不想去面对深度的情感连接——因为深度意味着承诺，而承诺让双子本能地想逃。</p>'
+      },
+      advice: [
+        '选定一件事，坚持做满 100 天再下结论——你会发现专注的力量。',
+        '在重要的关系中，偶尔关掉你的"理性分析模式"，用感受去回应。',
+        '你不需要在所有话题中都当最懂的那个人，"我不知道"也是很好的回答。',
+        '重要的事写下来，你的大脑太活跃，单靠记忆不靠谱。',
+        '给身边的人多一些确定的承诺，哪怕是"我明天一定给你打电话"这样的小事。'
+      ]
+    }
+  },
+  {
+    id: 'cancer', name: '巨蟹座', emoji: '♋', element: 'water', elementLabel: '水象星座',
+    date: '6月22日 - 7月22日', ruler: '月亮',
+    oneLiner: '温柔是最坚硬的铠甲，敏感是最锋利的直觉——巨蟹是十二星座里最会"读空气"的人。',
+    tabs: {
+      overview: {
+        desc: '<p>巨蟹座的守护星是月亮——这解释了他们所有的阴晴圆缺。他们的情绪像潮汐一样，受某种看不见的力量牵引，有时高涨有时低落，而且这种变化往往没有明显的外部原因。陶白白称巨蟹为"行走的情绪雷达"，他们能比你更快察觉到你自己的不开心。</p><p>巨蟹座有着十二星座中数一数二的共情能力，但这种天赋也是一把双刃剑：他们能深切地感受到他人的痛苦，也因此更容易被情绪淹没。巨蟹座的人往往有一个非常丰富的内心世界，但这个世界他们只对极少数人开放。</p>',
+        strengths: ['温柔体贴，极富同理心', '重情重义，对家人无条件付出', '记忆超群，念旧且珍惜每一段缘分', '直觉力强，往往能预感到事情走向', '保护欲强，是值得依靠的后盾'],
+        weaknesses: ['情绪化严重，忽冷忽热', '安全感缺失，需要反复确认被爱', '过于念旧，很难走出过去的伤害', '不擅长主动沟通，习惯性地躲进壳里', '偶尔会情绪绑架身边的人']
+      },
+      love: {
+        desc: '<p>巨蟹座在感情里是一个"慢热但长情"的选手。他们建立信任需要很长时间，因为巨蟹的自我保护机制是十二星座里最强的——每一次靠近都伴随着"可能会受伤"的担忧。但一旦巨蟹卸下防备，他们会把整颗心都交给你。</p><p>陶白白对巨蟹的感情模式有一个精准总结：巨蟹爱一个人的方式就是"把你当家人"。他们会记住你所有的喜好和习惯，在你生病时默默煮好一碗粥，在你失落时给你一个不用说话就懂的拥抱。但巨蟹也容易在感情中失去自我，为了维持关系而不断迁就，直到自己精疲力竭。</p>',
+        matches: [
+          { name: '天蝎座', pct: 94 }, { name: '双鱼座', pct: 91 },
+          { name: '金牛座', pct: 87 }, { name: '处女座', pct: 83 },
+          { name: '摩羯座', pct: 75 }, { name: '天秤座', pct: 60 }
+        ]
+      },
+      career: {
+        desc: '<p>巨蟹座在职场上最适合那些需要"照顾"和"关怀"能力的工作。教育、医疗、心理咨询、人力资源、社会工作——任何需要细腻情感和耐心的岗位，巨蟹都能胜任。他们也是天生的"幕后功臣"，不需要站在聚光灯下，只要知道自己做了有价值的事就满足了。</p><p>但巨蟹在职场上最大的问题是：太在意他人的看法，害怕冲突，导致很难拒绝不合理的要求。陶白白建议巨蟹学会说"不"，保护好自己的时间和精力。</p>'
+      },
+      social: {
+        desc: '<p>巨蟹在社交场合往往是"观察者"而非"表演者"。他们的交友原则是"贵精不贵多"——宁可只有两三个知心好友，也不愿意维持一大堆泛泛之交。巨蟹对一个朋友最高的认可就是"把对方当自己人"。</p><p>但巨蟹有一个容易误解的点：他们的"忽冷忽热"不是针对你，而是他们自己陷入了情绪周期。当他们躲起来的时候，不是因为不喜欢你，而是他们需要独处来消化自己的情绪。</p>'
+      },
+      advice: [
+        '你的情绪是潮汐，不是海啸——学会观察自己的情绪规律而不是被其淹没。',
+        '不要等别人来猜你在想什么，主动说出来反而更轻松。',
+        '适当地从家庭和亲密关系中抽离，保留属于自己的空间。',
+        '放下过去那些伤害你的人——不是原谅他们，而是放过你自己。',
+        '试着多信任别人一点点，不是所有人都会让你失望。'
+      ]
+    }
+  },
+  {
+    id: 'leo', name: '狮子座', emoji: '♌', element: 'fire', elementLabel: '火象星座',
+    date: '7月23日 - 8月22日', ruler: '太阳',
+    oneLiner: '王者不需要加冕，狮子自带光环——但光芒背后，他们比谁都需要被看见、被认可。',
+    tabs: {
+      overview: {
+        desc: '<p>狮子座的守护星是太阳——这解释了一切。他们天然地认为自己是这个世界的中心，而且这种自信不是装出来的，是发自骨子里的。陶白白说过，狮子座是十二星座里唯一一个"不给糖就自己买糖"的星座，他们的自信不依赖于外界的评价，但他们的快乐很大程度上依赖于外界的掌声。</p><p>狮子座的内心有一个很大的矛盾：表面上骄傲得不可一世，实际上非常需要他人的认可和爱。他们最大的软肋是"被忽视"——对狮子来说，忽视比批评更伤人。他们愿意为在乎的人付出一切，但前提是你要让狮子知道：你看到了，你珍惜了。</p>',
+        strengths: ['自信大方，天生主角光环', '慷慨大度，从不斤斤计较', '有领导魅力，能凝聚人心', '对爱的人极度护短和忠诚', '热情洋溢，感染身边的每个人'],
+        weaknesses: ['面子大过天，死不认错', '虚荣心强，喜欢被捧着', '专横霸道，爱指挥人', '花钱大手大脚，容易月光', '一旦被冷落，会变得非常幼稚']
+      },
+      love: {
+        desc: '<p>狮子座在感情里是一个"高投入高期待"的选手。他们的爱是王者级别的——隆重、热烈、恨不得昭告天下。狮子会用尽全力让你感受到被宠爱的幸福，但同时他们也期待你给予同等热烈的回应。狮子的爱的语言是"被崇拜"——你不需要比他们强，但你需要让他们感觉到：在你眼里，他们是独一无二的。</p><p>陶白白说过一个很扎心的真相：狮子座在感情里最大的悲剧是——他们付出太多了，多到让对方有压力，然后又因为对方没能回报同等的热情而感到受伤。狮子需要学会：不是每个人都能用你那种温度去爱。</p>',
+        matches: [
+          { name: '白羊座', pct: 93 }, { name: '射手座', pct: 90 },
+          { name: '双子座', pct: 85 }, { name: '天秤座', pct: 82 },
+          { name: '水瓶座', pct: 68 }, { name: '天蝎座', pct: 55 }
+        ]
+      },
+      career: {
+        desc: '<p>狮子座在职场上是最容易"被看见"的人。他们天然适合需要展示和影响力的岗位：管理、演艺、创业、品牌营销、公共演讲——任何需要站出来的场合，狮子都能闪耀全场。</p><p>但狮子在职场上的危险在于：过于自信导致听不进去意见，以及太重视面子而在决策失误后不愿及时止损。陶白白建议狮子：找一个你信任的"谏臣"——一个敢对你说真话的人。</p>'
+      },
+      social: {
+        desc: '<p>狮子在社交中永远是气氛组的核心。他们大方、热情、会照顾人，所以人缘通常很好。但狮子交友有一个隐形门槛：你得"配得上"他们的圈子。这不是势利，而是狮子天然地对"有没有亮点"这件事很敏感。</p><p>狮子的社交软肋是：很难接受被人群忽略。当他们发现聚会的焦点不是自己时，会变得异常安静或者格外用力地表现——两种反应都暴露了同样的不安全感。</p>'
+      },
+      advice: [
+        '承认错误不会让你失去王冠，反而会赢得更多尊重。',
+        '有时候，别人不需要你的帮助，只需要你的倾听——收起你的"我来帮你解决"模式。',
+        '不要用自己的热情标准去要求别人，每个人都有自己表达爱的方式。',
+        '学会理财，你的慷慨需要建立在财务安全之上。',
+        '偶尔放下主角的包袱，做一个安静的观众，你会看到不一样的风景。'
+      ]
+    }
+  },
+  {
+    id: 'virgo', name: '处女座', emoji: '♍', element: 'earth', elementLabel: '土象星座',
+    date: '8月23日 - 9月22日', ruler: '水星',
+    oneLiner: '他们的挑剔从来不是针对你——他们对自己更狠，只是顺便波及了你。',
+    tabs: {
+      overview: {
+        desc: '<p>处女座是十二星座中"自驱力"最强的一个，但这种动力来源于一种永恒的不满足感——总觉得还可以更好、还能再改进一点。陶白白曾精准概括处女座：他们不是完美主义者，他们是"进步主义者"——完美是终点，但他们更享受的是追求完美的过程。</p><p>处女座受水星守护，拥有非常出色的逻辑分析能力和细节敏感度。他们能一眼看到别人忽略的瑕疵，这在工作中是天赋，在人际中却是"灾难"——因为他们挑刺的本能实在太强了。但陶白白也指出，处女座的挑剔其实是他们表达"在乎"的方式：不在意的，他们连看都懒得看一眼。</p>',
+        strengths: ['思维缜密，逻辑超群', '极度认真负责，靠谱本谱', '勤奋自律，不需要人盯着', '乐于助人，有服务精神', '整洁有序，生活质量高'],
+        weaknesses: ['过度挑剔，让人喘不过气', '容易焦虑，想太多睡不着', '完美主义拖延症', '过于理性，显得冷漠刻薄', '爱在心里批判别人，嘴上不说但脸色藏不住']
+      },
+      love: {
+        desc: '<p>处女座在感情里是一个"慢热但越品越香"的伴侣。他们不会一上来就浪漫表白，因为处女座不喜欢"没有把握"的事。他们会默默观察你、了解你，然后在某个不经意的瞬间，你才发现他们比你妈还了解你的一切习惯。</p><p>陶白白说过处女座在感情里最大的问题是：他们用"帮你变得更好"来表达爱，但很多人接收到的却是"你是不是看我不顺眼"。处女座对亲近的人确实会更挑剔，因为他们觉得"外人我管不着，但我的人不能差"。</p>',
+        matches: [
+          { name: '金牛座', pct: 95 }, { name: '摩羯座', pct: 93 },
+          { name: '巨蟹座', pct: 85 }, { name: '天蝎座', pct: 82 },
+          { name: '双鱼座', pct: 72 }, { name: '双子座', pct: 60 }
+        ]
+      },
+      career: {
+        desc: '<p>处女座是职场上的"质量保证"。他们最适合需要精确和系统性的工作：数据分析、研究、编辑、医疗、编程、项目管理——任何不允许出错的领域，处女座都是最佳人选。他们的工位通常是最整洁的，文件命名是最规范的。</p><p>但处女座的上限往往被自己的"过度准备"所限制——花太多时间在细节上，反而可能错过更大的战略机会。陶白白建议处女座：偶尔要有"差不多就行"的智慧。</p>'
+      },
+      social: {
+        desc: '<p>处女座在社交场合往往不是最活跃的那个，但他们一定是记住最多细节的那个。他们会记住你过敏的食物、你的生日、你三个月前随口提过的一件小事。这种细腻让处女座成为非常可靠的朋友。</p><p>但处女座的社交障碍也很明显：他们太容易在心里给人"打分"了。一旦在心里把一个人归为"不靠谱"，就很难再给第二次机会。而他们自己其实也很累——总在照顾别人、提供服务，却很难开口向别人求助。</p>'
+      },
+      advice: [
+        '把"够好了"作为一个真实存在的选项——不是所有事都值得你投入 100%。',
+        '你心里那些批评的话，不说出来并不会爆炸——试试看。',
+        '接受身边的人有缺点，就像接受自己有缺点一样自然而然。',
+        '偶尔不做计划、说走就走，人生需要一些"失控"的体验。',
+        '学会向别人求助——这不仅不会减分，反而会让对方觉得你们更亲近。'
+      ]
+    }
+  },
+  {
+    id: 'libra', name: '天秤座', emoji: '♎', element: 'air', elementLabel: '风象星座',
+    date: '9月23日 - 10月23日', ruler: '金星',
+    oneLiner: '选择困难不是因为他们分不清好坏，而是因为他们对好坏看得太清楚了。',
+    tabs: {
+      overview: {
+        desc: '<p>天秤座的符号是一杆秤，这决定了他们终其一生都在追求"平衡"与"和谐"。陶白白曾说，天秤座是十二星座里最"累"的一个——因为他们永远在权衡、在比较、在试图让所有人都满意。这种能力让天秤在社交中无往不利，但也让他们在做决定时格外痛苦。</p><p>天秤座受金星守护，天生对美和优雅有极强的感知力。他们的审美通常非常在线，无论是穿衣打扮还是家居布置。但天秤座有一个很深的内心矛盾：表面上优雅从容、与世无争，实际上内心纠结成麻花。他们的"随便"从来不是真的随便。</p>',
+        strengths: ['优雅得体，气质出众', '公正客观，擅长调解', '情商超高，人缘好到爆', '审美高级，品味一流', '温和友善，让人如沐春风'],
+        weaknesses: ['优柔寡断，点个外卖能纠结半小时', '过度讨好他人，苦了自己', '逃避冲突，有问题不直说', '容易受人影响，缺乏主见', '表面合群，内心其实很孤独']
+      },
+      love: {
+        desc: '<p>天秤座在感情中是一个"完美主义"的浪漫主义者——他们脑海中有一个理想伴侣的画像，并且会用这个画像去衡量每一个可能的对象。这也是为什么天秤常常迟迟不进入一段关系：不是没人选，而是总感觉"还差一点"。</p><p>但一旦天秤真正进入一段关系，他们会是非常体贴和注重仪式感的伴侣。陶白白提醒过：天秤座在感情里容易犯的错误是"为了维持表面的和谐而压抑真实的情绪"。等到忍无可忍爆发的时候，对方往往是懵的——"我以为我们一直很好啊？"</p>',
+        matches: [
+          { name: '双子座', pct: 93 }, { name: '水瓶座', pct: 90 },
+          { name: '狮子座', pct: 85 }, { name: '射手座', pct: 82 },
+          { name: '白羊座', pct: 72 }, { name: '摩羯座', pct: 58 }
+        ]
+      },
+      career: {
+        desc: '<p>天秤座在职场上最适合那些需要"人际协调"和"审美判断"的工作。律师、公关、外交、设计、艺术策展、人力资源——任何需要平衡各方利益和品味的岗位，天秤都如鱼得水。</p><p>但天秤在职场上的瓶颈是：太在意每个人的感受导致决策缓慢，以及不擅长为自己争取利益。陶白白建议天秤：善良需要有牙齿，温柔需要有底线。</p>'
+      },
+      social: {
+        desc: '<p>天秤座是十二星座中的"社交润滑剂"。他们天生知道在什么场合说什么话，能让每个人都感到被尊重和重视。这种能力不是套路，而是天秤真的在乎——他们希望每个人都开心。</p><p>但天秤有一个很少有人知道的社交秘密：他们其实很累。维持所有的关系需要巨大的能量，而天秤又不擅长拒绝，所以常常在社交结束后需要长时间的独处来"充电"。</p>'
+      },
+      advice: [
+        '二选一的时候，不妨抛个硬币——在硬币落下的那瞬间你就知道自己想要什么了。',
+        '表达不满不会毁掉一段关系，但压抑不满一定会。',
+        '你不需要被所有人喜欢，这个目标既不现实也不健康。',
+        '学会为自己做决定，从"今天中午吃什么"开始练习。',
+        '一个人待着不是可耻的——你需要独处来恢复被社交消耗的能量。'
+      ]
+    }
+  },
+  {
+    id: 'scorpio', name: '天蝎座', emoji: '♏', element: 'water', elementLabel: '水象星座',
+    date: '10月24日 - 11月22日', ruler: '冥王星',
+    oneLiner: '他们的爱和恨都像深海——表面看不出波澜，底下全是汹涌暗流。',
+    tabs: {
+      overview: {
+        desc: '<p>天蝎座是十二星座中"能量密度"最高的一个。陶白白对天蝎有一个极其精准的比喻：天蝎就像一座休眠火山，表面看起来冷静沉稳，甚至有点冷漠，但内部一直在积蓄能量——一旦爆发，足以改变整个地貌。</p><p>天蝎座的守护星是冥王星，代表着毁灭与重生。这赋予了天蝎一种异于常人的洞察力——他们好像天生能看穿一切伪装和谎言。这种能力让天蝎成为非常可怕的对手，但也让他们活得很累：看到太多人性的阴暗面，很难天真地去信任一个人。</p>',
+        strengths: ['意志力惊人，不达目标不罢休', '洞察力超强，识人极准', '深情专一，一旦认定绝不放手', '直觉敏锐，第六感堪比超能力', '自律且隐忍，能成大事'],
+        weaknesses: ['控制欲和占有欲过强', '疑心重，很难真正信任谁', '记仇能力强，君子报仇十年不晚', '情感极端，爱恨只在一瞬间', '太过深沉，让人觉得有距离感']
+      },
+      love: {
+        desc: '<p>天蝎座在感情里的态度可以用四个字概括：毫无保留。在天蝎的世界里没有"玩玩而已"——要么不开始，开始就要刻骨铭心。他们的爱是深度的、独占的、近乎偏执的。陶白白说过，被天蝎爱上是一把双刃剑：你会体验到全世界最炽热的深情，但也要承受同等级的占有欲和控制欲。</p><p>天蝎在感情中最大的软肋是"害怕背叛"。一旦遭遇背叛，他们不会哭闹，而是会冷静地策划一场"报复"——然后彻底从你的世界里消失。对天蝎来说，恨一个人比原谅一个人容易得多。</p>',
+        matches: [
+          { name: '巨蟹座', pct: 95 }, { name: '双鱼座', pct: 92 },
+          { name: '摩羯座', pct: 88 }, { name: '处女座', pct: 85 },
+          { name: '金牛座', pct: 78 }, { name: '水瓶座', pct: 50 }
+        ]
+      },
+      career: {
+        desc: '<p>天蝎座在职场上是一个"隐形杀手"——平时可能不显山不露水，但关键时刻总能交出令人震撼的成果。他们最适合需要深度和专注力的工作：科研、侦探、心理分析、投资、战略规划——任何需要"往深了挖"的领域。</p><p>天蝎在职场上需要注意：不要把所有事都当成零和博弈，有时候合作比控制更有效。陶白白建议天蝎：选对方向比你有多努力更重要，你的能量用在刀刃上就是核弹级别的。</p>'
+      },
+      social: {
+        desc: '<p>天蝎在社交中奉行"极简主义"——他们不需要很多朋友，只需要几个值得信任的人。天蝎交朋友的标准很高：真诚、忠诚、有深度。他们很擅长一眼识破虚伪的社交，所以表面客套可以，真正进入天蝎的内心世界——门槛极高。</p><p>天蝎在社交中最大的问题是：过于神秘，让人难以靠近。他们的防备心太重了，以至于错失了很多本来可以很美好的关系。</p>'
+      },
+      advice: [
+        '不是所有人都在打你的主意，试着给值得信任的人一点点空间。',
+        '原谅不是软弱，放下仇恨是对自己最大的仁慈。',
+        '在感情里，给对方一些"不跟你汇报"的自由——信任需要练习。',
+        '偶尔示弱并不会损害你的形象，反而会让在乎你的人更想靠近你。',
+        '把用在"观察别人"上的精力分一半给自己，你也会需要被了解。'
+      ]
+    }
+  },
+  {
+    id: 'sagittarius', name: '射手座', emoji: '♐', element: 'fire', elementLabel: '火象星座',
+    date: '11月23日 - 12月21日', ruler: '木星',
+    oneLiner: '他们天生是追逐地平线的人——不是不负责任，而是对"远方"的渴望超过了所有。',
+    tabs: {
+      overview: {
+        desc: '<p>射手座是十二星座中的"冒险家"。受木星这颗代表扩张和幸运的行星守护，射手座天生乐观、爱自由、对世界充满无限好奇。陶白白说射手座是"被上帝偏爱的小孩"——他们好像总能在最后一刻化险为夷，所以养成了"船到桥头自然直"的迷之自信。</p><p>射手座最核心的性格驱动力是"追求意义"——他们需要知道自己做的事是有价值的、生活是有方向的。这让他们看起来大大咧咧，实际上比很多人都有思想深度。射手座不喜欢被束缚，任何形式的束缚——包括朝九晚五、包括黏人的伴侣、包括过于细致的计划表。</p>',
+        strengths: ['乐观积极，充满正能量', '自由奔放，豁达大度', '坦率真诚，不玩小心机', '求知欲强，知识面广', '幽默风趣，让人忍不住想靠近'],
+        weaknesses: ['粗心大意，丢三落四', '说话不过脑子，容易伤人', '不负责任，习惯性逃避', '过度乐观，缺乏风险意识', '没耐心，三分钟热度']
+      },
+      love: {
+        desc: '<p>射手座在感情里最核心的关键词是"自由"。他们害怕的不是恋爱本身，而是恋爱带来的约束和责任。陶白白精准总结：射手不是花心，他们是"恐婚"——害怕一段关系会限制他们去看世界、去体验人生的自由。</p><p>但一旦射手遇到一个能和他们一起探索世界、同时给他们足够个人空间的人，他们会是非常有趣和忠诚的伴侣。和射手谈恋爱，你要接受一个事实：他们的爱不会每天挂在嘴边，但会在你最低谷的时候把你一把拉起来说"走，带你出去透透气"。</p>',
+        matches: [
+          { name: '白羊座', pct: 94 }, { name: '狮子座', pct: 91 },
+          { name: '水瓶座', pct: 88 }, { name: '天秤座', pct: 84 },
+          { name: '双子座', pct: 80 }, { name: '巨蟹座', pct: 52 }
+        ]
+      },
+      career: {
+        desc: '<p>射手座在职场上最适合那些需要"走出去"的工作。旅行、外贸、教育、出版、跨文化交流、户外运动——任何不需要每天坐在办公室的岗位，射手都能做得风生水起。他们是天生的"传道者"和"分享者"。</p><p>但射手在职场上最大的挑战是：对重复性工作的耐受度几乎为零。一旦工作变成了routine，射手就开始物色下一个机会了。陶白白建议射手：在选择职业时把"自由度"作为最重要的考量因素。</p>'
+      },
+      social: {
+        desc: '<p>射手在社交中是一个"花蝴蝶"——到处都有朋友，而且这些朋友可能来自完全不同的世界。他们不是刻意社交，而是真的对不同的人和不同的生活方式感兴趣。射手有一种天赋：能把两个完全不搭的人拉到一张桌子上并且让大家都开心。</p><p>射手的社交软肋是：交朋友太快，忘朋友也很快。不是刻意的，而是他们总是在往前跑，很难停下来维系每段关系。很多朋友对射手的感觉是"我好喜欢他，但我不知道我在他心里的位置"。</p>'
+      },
+      advice: [
+        '自由不是逃避责任的借口——真正的自由来自于承担该承担的东西。',
+        '在发表"真心话"之前，加一层"这样说会不会伤人"的过滤器。',
+        '列计划和遵守计划不会扼杀你的灵魂，反而能让你走得更远。',
+        '对真正重要的人多花点时间——不是每条消息都能用"哈哈哈"回复的。',
+        '找到一个能让你安定下来的热情所在，漂泊太久也需要一个港湾。'
+      ]
+    }
+  },
+  {
+    id: 'capricorn', name: '摩羯座', emoji: '♑', element: 'earth', elementLabel: '土象星座',
+    date: '12月22日 - 1月19日', ruler: '土星',
+    oneLiner: '他们的人生是一盘大棋——每一步都算好了，只是不告诉你而已。',
+    tabs: {
+      overview: {
+        desc: '<p>摩羯座的守护星是土星——一颗关于"责任"和"磨练"的行星。这注定了摩羯座的人生不会太轻松，但他们也不想要轻松——他们想要的是"值得"。陶白白曾说摩羯座是十二星座中最"老成"的一个：他们从小就比同龄人成熟，因为摩羯天然地理解了一个道理——任何有价值的东西都需要时间积累。</p><p>摩羯座的冷静和克制往往会让人觉得他们冷漠无情，但这是一种误解。摩羯有感情，而且很深，只是他们不擅长表达。他们的爱的语言是"行动"——为你解决问题、为你规划未来、为你兜底。摩羯座不擅长花言巧语，但他们是真正能陪你走到最后的人。</p>',
+        strengths: ['自律到令人发指', '责任心极强，值得托付', '脚踏实地，说到做到', '沉得住气，能忍常人所不能忍', '目标感强，是长期主义者'],
+        weaknesses: ['过于严肃，不懂放松', '悲观倾向，总是先想到最坏情况', '工作狂，把生活过成了KPI', '情感内敛到近乎冷漠', '固执保守，不愿尝试新方法']
+      },
+      love: {
+        desc: '<p>摩羯座在感情里的悲催之处在于：他们觉得自己已经"很明显"地表达了爱意，但对方完全没感觉到。因为在摩羯看来，"我为你规划了未来" = 最深情的告白，但在对方看来，"你跟我说了半小时的五年财务计划，这是表白吗？"</p><p>陶白白说过一个非常扎心的事实：摩羯座在感情里最吃亏的地方就是——他们太好了，太好了以至于无聊。他们不会搞突然袭击的浪漫，不会说让人脸红心跳的情话，但他们会默默帮你把社保交了、帮你的简历润色好、在你失业的时候说"没事，我养你"。</p>',
+        matches: [
+          { name: '金牛座', pct: 94 }, { name: '处女座', pct: 92 },
+          { name: '天蝎座', pct: 88 }, { name: '双鱼座', pct: 80 },
+          { name: '巨蟹座', pct: 76 }, { name: '白羊座', pct: 55 }
+        ]
+      },
+      career: {
+        desc: '<p>摩羯座是十二星座中职业成就最高的星座之一。他们天生适合需要"长期积累"和"高度纪律"的领域：管理、金融、法律、工程、学术研究——在任何有明确晋升路径的体系里，摩羯都能稳步爬到顶端。</p><p>但摩羯的职场隐患是：太拼命以至于透支身体和人际关系。陶白白提醒摩羯：升职加薪很重要，但健康和家人不会永远在原地等你。</p>'
+      },
+      social: {
+        desc: '<p>摩羯在社交中往往是"质量胜于数量"的代表。他们的朋友圈很小，但很稳定。摩羯对社交的态度是"实用主义"的——不是功利，而是他们觉得时间宝贵，不想浪费在泛泛之交上。</p><p>摩羯的社交短板是：太严肃了，让人有距离感。他们其实有幽默感（而且是冷幽默），但需要很长时间才会对人展露这一面。很多人没有等到那一天，就被摩羯的一本正经吓跑了。</p>'
+      },
+      advice: [
+        '人生不只有"做得更好"，还有"过得开心"——两者同样重要。',
+        '试着用语言表达你的爱，对方不是你肚子里的蛔虫。',
+        '偶尔的"无意义"活动不是浪费时间——那是生活的调味剂。',
+        '学会求助不是软弱的表现——即使是摩羯也需要帮手。',
+        '放松不等于放纵——你不是在退步，你只是在充电。'
+      ]
+    }
+  },
+  {
+    id: 'aquarius', name: '水瓶座', emoji: '♒', element: 'air', elementLabel: '风象星座',
+    date: '1月20日 - 2月18日', ruler: '天王星',
+    oneLiner: '他们活在未来，所以身边的人常常觉得他们不在同一个频道——那是当然的。',
+    tabs: {
+      overview: {
+        desc: '<p>水瓶座的守护星是天王星——这颗行星的发现就代表着"打破规则"。这完美解释了水瓶座的核心特质：他们天生就是来颠覆传统的。陶白白形容水瓶座为"来自未来的观察者"——他们看问题的角度总是和别人不一样，不是刻意标新立异，而是真的用另一套思维模式在运行。</p><p>水瓶座最矛盾的地方在于：他们非常在乎"人类"这个整体（很多人道主义者和改革家都是水瓶座），但对具体的"人"却显得有些冷漠和抽离。他们会为远方的一场灾难心痛不已，却可能忘了朋友的生日。不是不在乎，而是他们的注意力总在"更大的图景"上。</p>',
+        strengths: ['思维超前，创意无限', '理性客观，能冷静分析', '独立自主，不依赖他人', '博爱友善，重视友情', '求知欲强，对新事物的接受度极高'],
+        weaknesses: ['情感疏离，让人感觉"捂不热"', '过于叛逆，为反而反', '忽冷忽热，社交距离感飘忽不定', '理想主义，不接地气', '太看重自己的独特性，不自觉地judge别人']
+      },
+      love: {
+        desc: '<p>水瓶座在感情里是一个"反传统"选手。传统意义上的浪漫——送花、烛光晚餐、甜言蜜语——在水瓶看来可能有点"俗"。他们的浪漫是另一种形式的：深夜跟你聊宇宙的起源、带你去一个你从来没去过的小众展览、在你生日时送你一本改变他们世界观的书。</p><p>陶白白说过一个水瓶的感情真相：水瓶不是不需要感情，他们是"怕黏"。他们需要在关系中保有高度的个人空间，任何形式的"占有"和"控制"都会让水瓶光速逃离。和水瓶长久的秘诀是：做彼此的同伴，而不是彼此的附属品。</p>',
+        matches: [
+          { name: '双子座', pct: 95 }, { name: '天秤座', pct: 91 },
+          { name: '射手座', pct: 88 }, { name: '白羊座', pct: 82 },
+          { name: '狮子座', pct: 74 }, { name: '天蝎座', pct: 48 }
+        ]
+      },
+      career: {
+        desc: '<p>水瓶座在职场上最适合那些"定义未来"的工作。科技、互联网、科研、发明创造、社会创新——任何需要跳出框架思考的领域，水瓶都能发光。他们不喜欢等级森严的组织结构，更适应扁平化、自由度高的工作环境。</p><p>水瓶在职场上需要注意：你的超前思维很棒，但如果没人能跟上你的思路，你就孤立了。陶白白建议水瓶学会"翻译"——把你的想法翻译成别人能听懂的语言。</p>'
+      },
+      social: {
+        desc: '<p>水瓶在社交中是一个"万人迷但孤独症"的矛盾体。他们人缘很好，朋友很多（而且来自各种奇怪的圈子），但能真正走进水瓶内心的人凤毛麟角。水瓶对"朋友"的定义比大多数人宽——他们认为认识的人都可以是朋友，但他们真正交心的人可能一只手数得过来。</p><p>水瓶在社交中最大的问题是：他们对所有人都保持一个"舒适距离"，但这个距离对想要深度连接的人来说可能显得"不够在乎"。</p>'
+      },
+      advice: [
+        '独特不一定是"和别人不一样"——有时候"和别人一样"也是一种自由。',
+        '关心具体的人比关心抽象的人类更难——但更值得做。',
+        '你的朋友需要知道你也在乎他们，偶尔主动发个消息不丢人。',
+        '放下你的"理中客"模式，有些时候对方只需要你的一句"我懂"。',
+        '在做自己这件事上你已经是冠军了，不需要时刻证明自己的特别。'
+      ]
+    }
+  },
+  {
+    id: 'pisces', name: '双鱼座', emoji: '♓', element: 'water', elementLabel: '水象星座',
+    date: '2月19日 - 3月20日', ruler: '海王星',
+    oneLiner: '他们是陆地上的海洋居民——带着整个情感宇宙在人间行走。',
+    tabs: {
+      overview: {
+        desc: '<p>双鱼座是黄道十二宫的最后一宫，融合了前面十一个星座的所有特质。这让他们成为最复杂、最难以概括的星座——没有之一。陶白白说过一句很玄的话：双鱼座不是一个人，他们是一面镜子，在不同的人面前反射出不同的自己。</p><p>双鱼受海王星守护，这是一颗关于"梦幻"、"灵感"和"消融边界"的行星。这意味着双鱼天生就不太能分清"现实"和"想象"的界限。这种特质让他们拥有无与伦比的创造力和共情力，但也让他们在现实世界中格外脆弱。</p>',
+        strengths: ['善良温柔，极富爱心', '想象力天马行空，有艺术天赋', '善于理解和包容他人', '直觉力超强，拥有灵魂感应能力', '浪漫而有灵性，让人如沐春风'],
+        weaknesses: ['过度敏感，容易受伤', '逃避现实，沉迷幻想', '边界感弱，容易被利用', '意志力不足，容易沉溺', '情绪过于丰富，容易内耗']
+      },
+      love: {
+        desc: '<p>双鱼座是为爱而生的星座。他们对爱情充满幻想——不是那种物质的幻想，而是精神层面的。双鱼渴望的是"灵魂伴侣"式的关系：完全的融合、彻底的理解、毫无保留的投入。陶白白精准总结：双鱼在感情里最大的bug是——他们爱上的往往不是对方真实的样子，而是自己幻想中对方的完美版本。</p><p>双鱼在感情中容易犯的另一个错误是"没有底线地付出"。他们会为了爱情失去自我，把对方的需求放在自己之上。等到受伤时才发现——不是别人不珍惜，而是自己一开始就没有保护好自己。</p>',
+        matches: [
+          { name: '巨蟹座', pct: 95 }, { name: '天蝎座', pct: 93 },
+          { name: '金牛座', pct: 85 }, { name: '摩羯座', pct: 82 },
+          { name: '处女座', pct: 76 }, { name: '双子座', pct: 52 }
+        ]
+      },
+      career: {
+        desc: '<p>双鱼座在职场上最适合那些需要"创造"和"感受"的工作。艺术、音乐、电影、写作、设计、心理咨询、灵性指导——任何需要丰富情感和想象力的领域，双鱼都能展现出惊人的才华。</p><p>但双鱼在职场上的弱点是：缺乏现实感和执行力，容易拖延和迷失。陶白白建议双鱼：找一个务实的搭档或合作伙伴来帮你把梦想"落地"，你的天赋需要现实的脚手架来支撑。</p>'
+      },
+      social: {
+        desc: '<p>双鱼在社交中是一个"百搭"选手——他们有一种神奇的变色龙能力，能自然地融入任何群体。这是因为双鱼真的能感受到每个人的情绪频率，然后不自觉地调整自己来匹配对方。这种能力让双鱼非常受欢迎。</p><p>但双鱼的社交隐患是：他们太容易吸收他人的情绪了。一次聚会下来，双鱼可能比在场所有人都累——因为他们同时感受了所有人的喜怒哀乐。双鱼需要学会区分"你的情绪"和"我的情绪"。</p>'
+      },
+      advice: [
+        '在帮助别人之前先确认自己站稳了——你不是救世主。',
+        '分清楚"爱情"和"你想象中的爱情"——前者是真真实实的人，后者是你的投射。',
+        '学会说不——这对你来说很难但极其重要，设立边界不是冷漠。',
+        '把你的灵感写下来、画出来、记录下来——双鱼的灵感太多，不记录就真溜走了。',
+        '现实世界虽然没有想象中的那么美，但也没有那么可怕——多出去走走。'
+      ]
+    }
+  }
+];
+
+// ===================================================================
+// DOM 元素
+// ===================================================================
+const searchInput = document.getElementById('searchInput');
+const clearBtn = document.getElementById('clearBtn');
+const suggestionsEl = document.getElementById('suggestions');
+const resultArea = document.getElementById('resultArea');
+
+let activeIndex = -1;
+let currentResults = [];
+let currentZodiac = null;
+
+// ===================================================================
+// 搜索匹配
+// ===================================================================
+function searchZodiac(query) {
+  if (!query.trim()) return zodiacData;
+  const q = query.trim().toLowerCase();
+  return zodiacData.filter(z =>
+    z.name.includes(q) || z.elementLabel.includes(q) || z.date.includes(q) || z.ruler.includes(q)
+  );
+}
+
+// ===================================================================
+// 渲染建议列表
+// ===================================================================
+function renderSuggestions(results) {
+  currentResults = results;
+  activeIndex = -1;
+  suggestionsEl.innerHTML = '';
+  if (results.length === 0) {
+    suggestionsEl.innerHTML = '<div class="item" style="color:#666;cursor:default;justify-content:center;font-size:13px;">未找到匹配的星座，试试输入星座全名</div>';
+  } else {
+    results.forEach((z, i) => {
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.innerHTML = `
+        <span class="element-dot" style="background:var(--${z.element})"></span>
+        <span class="emoji">${z.emoji}</span>
+        <span class="name">${z.name}</span>
+        <span class="date">${z.date}</span>
+      `;
+      div.addEventListener('click', () => selectZodiac(z));
+      div.addEventListener('mousedown', e => e.preventDefault());
+      suggestionsEl.appendChild(div);
+    });
+  }
+  suggestionsEl.classList.add('show');
+}
+
+function hideSuggestions() {
+  suggestionsEl.classList.remove('show');
+  activeIndex = -1;
+}
+
+// ===================================================================
+// 选择星座
+// ===================================================================
+function selectZodiac(zodiac) {
+  searchInput.value = zodiac.name;
+  hideSuggestions();
+  clearBtn.classList.add('visible');
+  currentZodiac = zodiac;
+  renderResult(zodiac);
+  searchInput.blur();
+}
+
+// ===================================================================
+// 渲染完整结果
+// ===================================================================
+function renderResult(zodiac) {
+  const el = getElementClass(zodiac.element);
+  const tabs = zodiac.tabs;
+
+  resultArea.innerHTML = `
+    <div class="result-card">
+      <!-- 头部 -->
+      <div class="card-header">
+        <span class="zodiac-emoji">${zodiac.emoji}</span>
+        <div class="info">
+          <h2>${zodiac.name}</h2>
+          <div class="meta">
+            <span>📅 ${zodiac.date}</span>
+            <span class="element-badge element-${el}">${zodiac.elementLabel}</span>
+            <span>🪐 ${zodiac.ruler}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 一句话总结 -->
+      <div class="one-liner">💬 ${zodiac.oneLiner}</div>
+
+      <!-- 标签栏 -->
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="overview">📋 性格总览</button>
+        <button class="tab-btn" data-tab="love">💕 情感分析</button>
+        <button class="tab-btn" data-tab="career">💼 职场表现</button>
+        <button class="tab-btn" data-tab="social">👥 社交方式</button>
+        <button class="tab-btn" data-tab="advice">💡 给建议</button>
+      </div>
+
+      <!-- 内容区 -->
+      <div class="tab-content active" data-tab="overview">
+        <div class="analysis-block">
+          <h4><span class="dot" style="background:var(--accent)"></span>深度解读</h4>
+          ${tabs.overview.desc}
+        </div>
+        <div class="analysis-block">
+          <h4><span class="dot" style="background:var(--strength)"></span>性格优点</h4>
+          <div class="tag-row">
+            ${tabs.overview.strengths.map(s => `<span class="tag good">${s}</span>`).join('')}
+          </div>
+        </div>
+        <div class="analysis-block">
+          <h4><span class="dot" style="background:var(--weakness)"></span>性格缺点</h4>
+          <div class="tag-row">
+            ${tabs.overview.weaknesses.map(w => `<span class="tag bad">${w}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" data-tab="love">
+        <div class="analysis-block">
+          <h4><span class="dot" style="background:#f472b6"></span>感情观深度分析</h4>
+          ${tabs.love.desc}
+        </div>
+        <div class="analysis-block">
+          <h4><span class="dot" style="background:#c084fc"></span>星座匹配度</h4>
+          ${tabs.love.matches.map(m => `
+            <div class="match-row">
+              <span class="match-name">${m.name}</span>
+              <div class="match-bar">
+                <div class="match-fill ${m.pct >= 85 ? 'fill-high' : m.pct >= 70 ? 'fill-mid' : 'fill-low'}" style="width:${m.pct}%"></div>
+              </div>
+              <span class="match-pct">${m.pct}%</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="tab-content" data-tab="career">
+        <div class="analysis-block">
+          <h4><span class="dot" style="background:#fbbf24"></span>职场特质与建议</h4>
+          ${tabs.career.desc}
+        </div>
+      </div>
+
+      <div class="tab-content" data-tab="social">
+        <div class="analysis-block">
+          <h4><span class="dot" style="background:#34d399"></span>社交风格深度解读</h4>
+          ${tabs.social.desc}
+        </div>
+      </div>
+
+      <div class="tab-content" data-tab="advice">
+        <div class="analysis-block">
+          <h4><span class="dot" style="background:#facc15"></span>给${zodiac.name}的5条建议</h4>
+          <ul class="advice-list">
+            ${tabs.advice.map(a => `<li>${a}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // 绑定标签切换事件
+  bindTabEvents();
+
+  // 滚动到卡片
+  resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function bindTabEvents() {
+  const tabBtns = resultArea.querySelectorAll('.tab-btn');
+  const tabContents = resultArea.querySelectorAll('.tab-content');
+
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      tabBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      tabContents.forEach(c => {
+        c.classList.toggle('active', c.dataset.tab === target);
+      });
+    });
+  });
+}
+
+function getElementClass(element) {
+  const map = { fire: 'fire', earth: 'earth', air: 'air', water: 'water' };
+  return map[element] || 'fire';
+}
+
+// ===================================================================
+// 事件监听
+// ===================================================================
+searchInput.addEventListener('input', () => {
+  const query = searchInput.value;
+  clearBtn.classList.toggle('visible', !!query);
+  renderSuggestions(searchZodiac(query));
+});
+
+searchInput.addEventListener('focus', () => {
+  renderSuggestions(searchZodiac(searchInput.value));
+});
+
+searchInput.addEventListener('keydown', e => {
+  const items = suggestionsEl.querySelectorAll('.item');
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (!currentResults.length) return;
+    activeIndex = Math.min(activeIndex + 1, items.length - 1);
+    updateActiveItem(items);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (!currentResults.length) return;
+    activeIndex = Math.max(activeIndex - 1, 0);
+    updateActiveItem(items);
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (activeIndex >= 0 && activeIndex < currentResults.length) {
+      selectZodiac(currentResults[activeIndex]);
+    } else if (currentResults.length === 1) {
+      selectZodiac(currentResults[0]);
+    }
+  } else if (e.key === 'Escape') {
+    hideSuggestions();
+    searchInput.blur();
+  }
+});
+
+function updateActiveItem(items) {
+  items.forEach((item, i) => {
+    item.classList.toggle('active', i === activeIndex);
+    if (i === activeIndex) item.scrollIntoView({ block: 'nearest' });
+  });
+}
+
+clearBtn.addEventListener('click', () => {
+  searchInput.value = '';
+  clearBtn.classList.remove('visible');
+  hideSuggestions();
+  currentZodiac = null;
+  resultArea.innerHTML = `
+    <div class="empty-state">
+      <span class="big-emoji">🌌</span>
+      <p>在上方输入星座名称，开启深度探索</p>
+    </div>
+  `;
+  searchInput.focus();
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.input-section')) hideSuggestions();
+});
+</script>
+
+</body>
+</html>
